@@ -18,4 +18,4 @@ cc -std=c11 -O2 direct.c -o labeled &&
 ./labeled
 ```
 
-AI-assisted research preprint. Internal verification only. See the repository license for reuse.
+Research preprint. Internal verification only. See the repository license for reuse.

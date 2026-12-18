@@ -2,7 +2,7 @@
 
 Steven Hou · December 18, 2026 · Constructive proof
 
-On 29 points, First wins under a rotation-invariant rule with every losing line of size 13. The construction gives a range of ranks for all odd sizes from 29 onward.
+For integer b ≥ 1 and odd n ≥ 14b + 1, First forces a win in a rotation- and reflection-invariant avoidance game on n points with all losing lines of size (n + 1)/2 − b.
 
 [Paper](paper.md) · [PDF](paper.pdf) · [Website](https://stevehou.com/work/game-theory/2026-12-18/avoid) · [Code and data](source/) · [Suite index](https://github.com/Steve8323/game-theory-suite)
 

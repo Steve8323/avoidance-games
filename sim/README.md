@@ -2,7 +2,7 @@
 
 Steven Hou · December 18, 2026 · Exhaustive classification
 
-Forbid a triangle and one more shape. First can force Second to lose by move 14. Five dots never suffice, even with an arbitrary list of forbidden shapes.
+On six dots, forbid triangles and three spokes plus the line joining the other two dots, and exhaustive search shows the first player wins on move 14.
 
 [Paper](paper.md) · [PDF](paper.pdf) · [Website](https://stevehou.com/work/game-theory/2026-12-18/sim) · [Code and data](source/) · [Suite index](https://github.com/Steve8323/game-theory-suite)
 

@@ -2,7 +2,7 @@
 
 Steven Hou · December 18, 2026 · Constructive proof
 
-Two infinite families of finite boards give opposite winners. Counting pairs rules out a draw in each family.
+Alice wins the block avoidance game on affine d-space over the field of odd prime-power order q = 2h + 1 ≥ 5, d ≥ 2, when the blocks are all (h + 2)-subsets of lines.
 
 [Paper](paper.md) · [PDF](paper.pdf) · [Website](https://stevehou.com/work/game-theory/2026-12-18/designs) · [Code and data](source/) · [Suite index](https://github.com/Steve8323/game-theory-suite)
 

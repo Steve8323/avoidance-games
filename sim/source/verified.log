@@ -1,0 +1,6 @@
+K 2 types 0 family assignments 1 first wins 0
+K 3 types 1 family assignments 2 first wins 0
+K 4 types 6 family assignments 64 first wins 0
+K 5 types 19 family assignments 524288 first wins 0
+PASS 32768 masks, every opener and move-14 loss 01 02 12 03 04 05 13 15 24 34 25 45 35 14
+Both C programs match logs.

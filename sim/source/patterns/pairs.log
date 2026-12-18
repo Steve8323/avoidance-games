@@ -1,0 +1,8 @@
+nodes 5879, layer 1 1 2 7 25 70 194 399 758 1031 1218 1031 706 328 108, types 1 1 2 5 9 15 21 24
+k=1 tested 77 antichains, wins 0
+family 28672 6416
+family 28672 13584
+family 30720 6416
+family 30720 13584
+family 6416 29952
+k=2 tested 1802 antichains, wins 5

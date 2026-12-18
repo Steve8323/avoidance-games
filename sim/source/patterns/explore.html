@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six dots · Strategy explorer</title>
+<style>
+:root{color-scheme:light;--ink:#1b2832;--muted:#586574;--line:#d9e0e3;--red:#c9423b;--blue:#1664bb;--paper:#fff;--dim:#eff3f5}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f6;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;font-weight:600;color:inherit;border:0;background:none;border-radius:9px;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){background:#e4e9eb}
+button:focus-visible,.dot:focus-visible circle{outline:3px solid #36a592;outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+button svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1060px;margin:auto;padding:clamp(16px,3vw,36px) 24px}
+header,.row,.toolbar,.controls,.key,.mode{display:flex;align-items:center}
+header,.row,.toolbar{justify-content:space-between;gap:14px}
+header{margin-bottom:24px}
+h1,h2,p{margin:0}
+h1{font-size:40px;line-height:1.12;letter-spacing:-1.7px}
+h2{font-size:18px;letter-spacing:-.4px;line-height:1.25}
+header p{margin-top:6px;color:var(--muted)}
+.mode{padding:4px;gap:3px;border:1px solid #dce2e4;background:#e8edef;border-radius:12px}
+.mode button{font-size:14px;color:var(--muted);white-space:nowrap}
+.mode button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #2238471a}
+.layout{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(310px,1fr);gap:20px;align-items:start}
+.card{background:var(--paper);border-radius:20px;border:1px solid var(--line);box-shadow:0 2px 6px #142f4104}
+.board{overflow:hidden}
+.toolbar{padding:16px 20px;min-height:64px;border-bottom:1px solid #e8edef}
+#status{font-size:17px;letter-spacing:-.25px;font-weight:660;display:flex;gap:9px;align-items:center}
+#status:before,.chip:before{content:"";width:10px;height:10px;display:inline-block;border-radius:50%;background:var(--turn,#7c8790)}
+.count{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.arena{background-color:#fcfdfd;background-image:radial-gradient(#dce4e7 0.65px,transparent 0.9px);background-size:15px 15px;padding:10px 8px 0}
+#graph{display:block;width:100%;height:auto;max-height:435px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.edge,.stem{stroke-linecap:round;fill:none}
+.edge{pointer-events:none}
+.target{cursor:pointer;stroke:transparent;stroke-width:19;fill:none}
+.target:hover{stroke:var(--turn);stroke-width:5;stroke-linecap:round;stroke-opacity:.8}
+@media (hover:none){.target:hover{stroke:transparent;stroke-width:19}}
+.dot{outline:none;cursor:pointer}
+.dot text{font-weight:650;fill:#243441;font-size:18px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot circle{fill:white;stroke:#2c404d;stroke-width:2.2}
+.dot[aria-pressed=true] circle{fill:var(--turn);stroke:var(--turn)}
+.dot[aria-pressed=true] text{fill:white}
+.dot[aria-disabled=true]{cursor:default}
+.dot[tabindex="0"]:hover circle{stroke:var(--turn);stroke-width:3}
+#prompt{font-size:14px;color:var(--muted);text-align:center;padding:4px 14px 18px;background:#fcfdfd;min-height:42px}
+.controls{justify-content:space-between;gap:6px;border-top:1px solid #e8edef;padding:12px}
+.controls button{font-size:14px;padding:10px 12px}
+#hint{border:1px solid var(--line);background:white}
+#hint[aria-pressed=true]{color:var(--blue);background:#eef5ff;border-color:#acc9ed}
+#hint:hover:not(:disabled){background:#eef3f6}
+.side{display:grid;gap:16px}
+.side .card{padding:21px}
+.eval{border-radius:19px;background:#202f3b;color:white;padding:21px 22px}
+.eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:#b4c5cf}
+#verdict{font-size:23px;font-weight:640;letter-spacing:-.6px;margin:7px 0 4px;line-height:1.24}
+#detail{font-size:14px;color:#cfdae1;min-height:40px}
+#advance{color:#162936;background:white;margin-top:16px;width:100%;padding:10px;font-size:14px}
+#advance:hover:not(:disabled){background:#dfeae9}
+.trap{display:grid;grid-template-columns:89px 1fr;gap:14px;align-items:center;margin-top:15px}
+.trap+.trap{padding-top:14px;border-top:1px solid #e8edef}
+.trap svg{width:100%;height:auto;display:block}
+.trap p,.caption{color:var(--muted);font-size:13.5px;line-height:1.45}
+.trap b{display:block;margin-bottom:3px;font-size:15px}
+.trap.active{background:#fff7da;border-radius:8px;box-shadow:0 0 0 4px #fff7da}
+#history{display:flex;gap:6px;flex-wrap:wrap;min-height:30px;margin-top:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;font-weight:600;background:#f1f4f6;border-radius:7px;font-size:13px;color:var(--turn)}
+.chip:before{height:7px;width:7px}
+.chip:last-child{box-shadow:inset 0 0 0 1px currentColor}
+.chip.lose{background:#fff0c8}
+footer{font-size:12.5px;color:var(--muted);margin:16px 2px}
+summary{cursor:pointer;font-weight:600}
+footer p{max-width:760px;margin-top:8px}
+@media(max-width:820px){
+ main{max-width:620px;padding:20px 16px}header{flex-wrap:wrap;gap:16px;margin-bottom:16px}h1{font-size:34px}
+ .layout{grid-template-columns:1fr;gap:14px}.side{gap:14px}.mode{width:100%}.mode button{flex:1;padding:8px}
+ .arena{padding:4px 0 0}.toolbar{padding:12px 16px;min-height:52px}#prompt{font-size:13px;padding:0 12px 14px;min-height:33px}
+ .eval,.side .card{padding:18px}#verdict{font-size:21px}#detail{min-height:0}#advance{margin-top:12px}
+ .controls{padding:9px;gap:2px}.controls button{font-size:13px;padding:9px}
+}
+@media(max-width:415px){.controls button svg{display:none}.controls button{padding:9px 7px}
+ #status{font-size:15px}.count{font-size:12px}.toolbar{gap:4px}.trap{grid-template-columns:76px 1fr;gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Six dots</h1><p>Claim one line per turn. Make either pattern in your color and you lose.</p></div>
+  <div class="mode" role="group" aria-label="Mode">
+    <button id="blueMode" aria-pressed="true">Play Blue</button>
+    <button id="bothMode" aria-pressed="false">Play both sides</button>
+  </div>
+</header>
+<noscript>This strategy explorer needs JavaScript.</noscript>
+<div class="layout">
+  <section class="card board" aria-label="Playing board">
+    <div class="toolbar"><div id="status" aria-live="polite">Solving the opening…</div><span class="count" id="count"></span></div>
+    <div class="arena">
+      <svg id="graph" viewBox="0 0 540 432" role="group" aria-label="Select two of the six dots or an unused line" aria-describedby="prompt"></svg>
+    </div>
+    <div id="prompt">Choose two dots or a dashed line.</div>
+    <div class="controls">
+      <button id="back"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg>Step back</button>
+      <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7m-1-7V4m0 6h6"/></svg>Reset</button>
+      <button id="hint" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V15a7 7 0 1 1 6 0v2zM10 21h4"/></svg>Show hint</button>
+    </div>
+  </section>
+  <div class="side">
+    <section class="eval" aria-live="polite" aria-atomic="true">
+      <div class="eyebrow">Perfect play</div>
+      <div id="verdict">Calculating…</div>
+      <p id="detail"></p>
+      <button id="advance">Play best move</button>
+    </section>
+    <section class="card">
+      <h2>Moves to avoid</h2>
+      <div class="trap" id="triangle">
+        <svg viewBox="0 0 90 65" aria-hidden="true">
+          <path d="M15 53 45 10 75 53Z" stroke="#c9423b" stroke-width="3" fill="none"/>
+          <g fill="#c9423b"><circle cx="15" cy="53" r="4.8"/><circle cx="45" cy="10" r="4.8"/><circle cx="75" cy="53" r="4.8"/></g>
+        </svg>
+        <div><b>Triangle</b><p>Connect three dots with all three lines.</p></div>
+      </div>
+      <div class="trap" id="claw">
+        <svg viewBox="0 0 90 65" aria-hidden="true">
+          <path d="M10 11 30 32 10 54M30 32H49M74 11V54" stroke="#c9423b" stroke-width="3" fill="none"/>
+          <g fill="#c9423b"><circle cx="10" cy="11" r="4.8"/><circle cx="10" cy="54" r="4.8"/><circle cx="30" cy="32" r="4.8"/><circle cx="49" cy="32" r="4.8"/><circle cx="74" cy="11" r="4.8"/><circle cx="74" cy="54" r="4.8"/></g>
+        </svg>
+        <div><b>Claw plus a line</b><p>Three spokes from one dot, plus a line joining the two dots outside those four.</p></div>
+      </div>
+      <p class="caption" style="margin-top:14px">Extra lines still count toward a pattern. Crossings add no dots.</p>
+    </section>
+    <section class="card">
+      <div class="row"><h2>Moves</h2><span id="legend" class="caption">Red opens</span></div>
+      <div id="history" aria-label="Moves in order"></div>
+    </section>
+  </div>
+</div>
+<footer><details><summary>How the solver works</summary><p>Each line has three states — unused, Red or Blue. The solver checks possible continuations until someone forms a losing pattern or all 15 lines are taken for a draw. Each player tries to force a win, then a draw. Among equally good results, it chooses the quickest win or the longest defense. You can also play by typing two letters from A to F. Escape clears your selection.</p></details></footer>
+</main>
+<script>
+'use strict';
+const nameOf='ABCDEF', ends=[], numbers=[], powers=[], bits=[];
+for (let a=0; a<6; a++) for (let b=a+1; b<6; b++) {
+  const i=ends.length;
+  ends.push([a,b]); numbers[a*6+b]=numbers[b*6+a]=i;
+  powers.push(3**i); bits.push(1<<i);
+}
+const FULL=(1<<15)-1;
+const masks=new Uint16Array(1<<15);
+const edge=(a,b)=>1<<numbers[a*6+b];
+for(let a=0; a<6; a++) for(let b=a+1; b<6; b++) for(let c=b+1; c<6; c++){
+  const shape=edge(a,b)|edge(a,c)|edge(b,c);
+  masks[shape]=shape;
+}
+for(let h=0; h<6; h++) for(let p=0; p<6; p++) for(let q=p+1; q<6; q++){
+  if(h===p||h===q) continue;
+  let shape=edge(p,q);
+  for(let v=0; v<6; v++) if(v!==h&&v!==p&&v!==q) shape |= edge(h,v);
+  masks[shape]=shape;
+}
+// Propagate witnesses to supersets. Extra edges never erase a losing pattern.
+for(const bit of bits) for(let s=0; s<=FULL; s++)
+  if((s&bit) && !masks[s]) masks[s]=masks[s^bit];
+
+const memo=new Int8Array(3**15); // 0 is unseen, 16 stores a draw.
+function solve(mine,other,key,ply) {
+  const stored=memo[key];
+  if(stored) return stored===16 ? 0 : stored;
+  let avail=FULL ^ (mine | other);
+  if(!avail) return 0;
+  let best=-16;
+  while(avail){
+    const bit=avail&-avail;
+    avail^=bit;
+    const k=31-Math.clz32(bit);
+    const score=rate(mine,other,key,ply,k);
+    if(score>best) best=score;
+    if(best===14-ply && best>0) break; // earliest possible win
+  }
+  memo[key]=best||16;
+  return best;
+}
+function rate(mine,other,key,ply,k) {
+  const after=mine|bits[k];
+  if(masks[after]) return -(15-ply);
+  return -solve(other,after,key+powers[k]*(1+(ply&1)),ply+1);
+}
+function position(history){
+  const colors=[0,0];
+  let key=0;
+  for(let p=0;p<history.length;p++){
+    const e=history[p];
+    colors[p&1]|=bits[e]; key+=powers[e]*(1+(p&1));
+  }
+  const ply=history.length, turn=ply&1, mine=colors[turn], other=colors[1-turn];
+  const witness=masks[other];
+  const over=!!witness || ply===15;
+  const scores=Array(15).fill(null);
+  let best=-16, pick=-1;
+  if(!over) for(let e=0; e<15; e++) if(!(bits[e]&(mine|other))){
+    const score=rate(mine,other,key,ply,e);
+    scores[e]=score;
+    if(score>best){ pick=e; best=score; }
+  }
+  return {colors,turn,witness,over,scores,best,pick,ply};
+}
+const $=id=>document.getElementById(id);
+const points=[[161,53],[367,46],[471,213],[378,377],[177,386],[67,220]];
+const colors=['#c9423b','#1664bb'], player=['Red','Blue'];
+const label=i=>ends[i].map(k=>nameOf[k]).join('–');
+let historyList=[0], auto=true, selected=-1, hinting=false, timer=0, state, warning='';
+function locked(){return state.over || (auto && state.turn===0);}
+function shape(mask){return mask.toString(2).split('1').length===4?'triangle':'claw';}
+function line(i,color,width,attrs=''){
+  const [a,b]=ends[i], [x,y]=points[a], [w,z]=points[b];
+  return '<line class="edge" x1="'+x+'" y1="'+y+'" x2="'+w+'" y2="'+z+'" stroke="'+color+'" stroke-width="'+width+'" '+attrs+'/>';
+}
+function board(){
+  const {colors:claimed,witness,pick,turn}=state;
+  let free='',taken='',input='',dots='';
+  const all=claimed[0]|claimed[1];
+  const focus=document.activeElement?.getAttribute('data-dot');
+  for(let i=0;i<15;i++){
+    if(all & bits[i]) continue;
+    const incident=selected<0 || ends[i].includes(selected);
+    free+=line(i,incident?'#afbec7':'#dbe3e6',incident?2:1.4,'stroke-dasharray="4 7"');
+    if(!locked()&&incident){
+      input+=line(i,'transparent',19,'data-edge="'+i+'"').replace('class="edge"','class="target"');
+    }
+  }
+  for(const i of historyList){
+    const w=!!(witness&bits[i]);
+    const col=(claimed[0]&bits[i])?colors[0]:colors[1];
+    taken+=line(i,'white',10);
+    if(w)taken+=line(i,'#ffd569',14);
+    taken+=line(i,col,w?6:5,witness&&!w?'opacity=".31"':'');
+  }
+  if(hinting&&!locked()){
+    taken+=line(pick,'white',9)+line(pick,colors[turn],5,'stroke-dasharray="8 8"');
+  }
+  for(let i=0; i<6; i++){
+    const [x,y]=points[i], isPicked=(selected===i);
+    const halo=hinting && !locked() && ends[pick].includes(i);
+    if(halo) dots+='<circle cx="'+x+'" cy="'+y+'" r="29" stroke="'+colors[turn]+'" fill="none" stroke-width="2" stroke-dasharray="4 5"/>';
+    dots+='<g class="dot" role="button" aria-label="Dot '+nameOf[i]+'" data-dot="'+i+'" tabindex="'+(locked()?-1:0)+'" aria-disabled="'+locked()+'" aria-pressed="'+isPicked+'" transform="translate('+x+' '+y+')"><circle r="22"/><text>'+nameOf[i]+'</text></g>';
+  }
+  $('graph').innerHTML=free+taken+input+dots;
+  if(focus!=null&&!locked())$('graph').querySelector('[data-dot="'+focus+'"]')?.focus({preventScroll:true});
+}
+function render(){
+  state=position(historyList);
+  const {ply,turn,witness,over,pick,scores,best}=state;
+  document.documentElement.style.setProperty('--turn',over&&!witness?'#657581':colors[turn]);
+  $('count').textContent=ply+' of 15 lines';
+  $('status').textContent=over?(witness?player[turn]+' wins':'Draw'):player[turn]+(locked()?' is playing…':' to move');
+  $('history').innerHTML=historyList.map((i,p)=>'<span class="chip'+(witness&&p===ply-1?' lose':'')+'" style="--turn:'+colors[p%2]+'" aria-label="Move '+(p+1)+', '+player[p%2]+' '+label(i)+'">'+label(i)+'</span>').join('')||'<span class="caption">No lines claimed yet.</span>';
+  $('blueMode').setAttribute('aria-pressed',String(auto));
+  $('bothMode').setAttribute('aria-pressed',String(!auto));
+  $('legend').textContent=auto?'Red plays perfectly':'You play both';
+  $('back').disabled=ply<=(auto?1:0);
+  $('hint').disabled=locked();
+  $('hint').setAttribute('aria-pressed',String(hinting));
+  $('hint').lastChild.textContent=hinting?'Hide hint':'Show hint';
+  $('advance').disabled=locked()&&!over;
+  $('advance').textContent=over?'Play again':(locked()?'Red is playing…':'Play best move');
+  const trap=witness?shape(witness):'';
+  for(const id of ['triangle','claw']) $(id).classList.toggle('active',id===trap);
+  let headline,detail,prompt;
+  if(over){
+    headline=witness?player[turn]+' wins on move '+ply:'Draw after 15 moves';
+    detail=witness?player[1-turn]+' completed a '+(trap==='triangle'?'triangle':'claw and a separate line')+' with '+label(historyList[ply-1])+'.':'Neither player completed a losing pattern.';
+    prompt=witness?'The losing pattern is outlined in gold.':'All 15 lines are claimed.';
+  }else{
+    const winner=best>0?turn:1-turn, depth=16-Math.abs(best);
+    headline=best?player[winner]+' wins on move '+depth:'A draw is possible';
+    const count=scores.filter(v=>v===best).length;
+    const safe=scores.filter(v=>v!==null && v!==-(15-ply)).length;
+    const tactic=best<0?'delay defeat longest':best>0?'win fastest':'hold the draw';
+    detail=best<0?'Every move loses against perfect play. ':best>0?'There is a forced win. ':'Neither side can force a win. ';
+    if(!safe) detail='Every available line completes a losing pattern.';
+    else detail+=count===1?'Only one move gives the best result.':count===15-ply?'All '+count+' choices are equivalent.':count+' moves '+tactic+'.';
+    if(hinting&&!locked()) detail='Try '+label(pick)+'. '+(safe?best<0?'It gives the longest defense.':best>0?'It forces the quickest win.':'It secures the draw.':'Every line loses immediately.');
+    prompt=locked()?'Red is choosing a line.':warning|| (selected>=0?'From '+nameOf[selected]+', choose another dot.':hinting?'Suggested line · '+label(pick):'Choose two dots or a dashed line.');
+  }
+  $('verdict').textContent=headline;
+  $('detail').textContent=detail;
+  $('prompt').textContent=prompt;
+  board();
+}
+function update(){
+  clearTimeout(timer); timer=0;
+  selected=-1; hinting=false; warning='';
+  render();
+  if(locked()&&!state.over){
+    timer=setTimeout(()=>{historyList.push(state.pick);update();},360);
+  }
+}
+function claim(i){
+  if(locked()||!Number.isInteger(i)||i<0||i>=15) return;
+  if(state.scores[i]===null){
+    warning=label(i)+' is taken. Choose a free line.'; selected=-1; render(); return;
+  }
+  historyList.push(i); update();
+}
+function choose(i){
+  if(locked()) return;
+  warning='';
+  if(selected===i){selected=-1;render();}
+  else if(selected<0){selected=i;render();}
+  else claim(numbers[selected*6+i]);
+}
+$('graph').addEventListener('click',e=>{
+  const node=e.target.closest('[data-dot]'), path=e.target.closest('[data-edge]');
+  if(node) choose(+node.dataset.dot);
+  else if(path) claim(+path.dataset.edge);
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||locked()) return;
+  if(/^[a-f]$/i.test(e.key)){e.preventDefault();choose(nameOf.indexOf(e.key.toUpperCase()));}
+  else if(e.key==='Escape'){selected=-1;hinting=false;warning='';render();}
+  else if((e.key===' '||e.key==='Enter')&&e.target.hasAttribute('data-dot')){
+    e.preventDefault(); choose(+e.target.dataset.dot);
+  }
+});
+function reset(){historyList=auto?[0]:[];update();}
+$('blueMode').onclick=()=>{auto=true;update();};
+$('bothMode').onclick=()=>{auto=false;update();};
+$('back').onclick=()=>{
+  if(!historyList.length) return;
+  historyList.pop();
+  if(auto&&historyList.length>1&&historyList.length%2===0)historyList.pop();
+  update();
+};
+$('reset').onclick=reset;
+$('hint').onclick=()=>{hinting=!hinting;selected=-1;warning='';render();};
+$('advance').onclick=()=>state.over?reset():claim(state.pick);
+update();
+</script>
+</body>
+</html>

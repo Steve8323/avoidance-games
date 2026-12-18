@@ -1,0 +1,37 @@
+intersection 11 1 66 qualifying sets
+intersection 19 2 1064 qualifying sets
+1470 deterministic sample plays ['closing pair', 'fallback', 'mirror', 'opening pair', 'resolve', 'skip', 'swap']
+36 prescribed boundary openings passed
+Example on 29 points
+First takes 0
+Second takes 1
+First takes 5
+Second takes 6
+First takes 10
+Second takes 11
+First takes 15
+Second takes 16
+First takes 20
+Anchors [0, 5, 10, 15, 20]
+Separate pairs []
+Tiles [[1, 2, 3, 4], [6, 7, 8, 9], [11, 12, 13, 14], [16, 17, 18, 19], [21, 22, 23, 24], [25, 26, 27, 28]]
+Initial reserves [[1, 2, 3, 4], [6, 7, 8, 9]]
+Second takes 19
+First takes 2
+Second takes 13
+First takes 7
+Second takes 24
+First takes 23
+Second takes 17
+First takes 3
+Second takes 25
+First takes 26
+Second takes 8
+First takes 9
+Second takes 12
+First takes 21
+Second takes 4
+First takes 27
+Final reserves [[11, 12, 13, 14], [16, 17, 18, 19]]
+Safe set [0, 2, 3, 5, 7, 9, 10, 15, 20, 21, 23, 26, 27]
+Second takes 28

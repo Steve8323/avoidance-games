@@ -1,0 +1,15 @@
+28672 28672, labeled safe states 1350022, score -1, Second forces loss at ply 15
+Example line AB AC AD AE AF BC BE CD DE EF CF BF CE DF BD loses
+28672 6416, labeled safe states 982342, score +2, First forces loss at ply 14
+Example line AB AC BC AD AE AF BD BF CE DE CF EF DF BE loses
+After AB AC, winning edges BC DE DF EF
+After AB CD, winning edges CE CF DE DF
+28672 13584, labeled safe states 1082002, score +2, First forces loss at ply 14
+Example line AB AC BC AD AE AF BD BF CE DE CF EF DF BE loses
+30720 6416, labeled safe states 1096062, score +2, First forces loss at ply 14
+Example line AB AC BC AD AE AF BD BF CE DE CF EF DF BE loses
+30720 13584, labeled safe states 1200162, score +2, First forces loss at ply 14
+Example line AB AC BC AD AE AF BD BF CE DE CF EF DF BE loses
+6416 29952, labeled safe states 1590582, score +2, First forces loss at ply 14
+Example line AB AC BC AD AE AF BD BF CE DE CF EF DF BE loses
+PASS exact outcomes, including triangle-only control
